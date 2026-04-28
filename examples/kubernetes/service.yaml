@@ -1,0 +1,27 @@
+# For clusters that DON'T use inferenced-operator: a hand-rolled Service
+# pointing at a fleet of inferenced daemons.
+#
+# Once applied, in-cluster pods can call:
+#   http://inferenced.inferenced.svc.cluster.local:11434/v1/chat/completions
+#
+# If you use inferenced-operator, you don't need this file — the operator
+# creates one Service per InferenceModel automatically.
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inferenced
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inferenced
+  namespace: inferenced
+spec:
+  type: ClusterIP
+  # No selector → endpoints come from the EndpointSlice below.
+  ports:
+    - name: http
+      port: 11434
+      protocol: TCP
+      targetPort: 11434

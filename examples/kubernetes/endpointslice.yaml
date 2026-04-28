@@ -1,0 +1,26 @@
+# Manual EndpointSlice listing every macOS host running inferenced.
+# Edit the addresses to match your fleet's Tailscale IPs (or whatever
+# IPs your cluster pods can reach).
+
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: inferenced-hosts
+  namespace: inferenced
+  labels:
+    kubernetes.io/service-name: inferenced
+addressType: IPv4
+ports:
+  - name: http
+    port: 11434
+    protocol: TCP
+endpoints:
+  - addresses: [100.102.119.75]   # amelia
+    hostname: amelia
+    conditions: { ready: true, serving: true, terminating: false }
+  - addresses: [100.64.169.42]    # derek
+    hostname: derek
+    conditions: { ready: true, serving: true, terminating: false }
+  - addresses: [100.77.36.51]     # lexie
+    hostname: lexie
+    conditions: { ready: true, serving: true, terminating: false }

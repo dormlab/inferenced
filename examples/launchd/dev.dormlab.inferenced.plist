@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  System-level LaunchDaemon for inferenced.
+
+  Install:
+    sudo install -m 644 -o root -g wheel \
+      examples/launchd/dev.dormlab.inferenced.plist \
+      /Library/LaunchDaemons/dev.dormlab.inferenced.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/dev.dormlab.inferenced.plist
+
+  Runs as root because mlx_lm.server expects root for some Metal paths
+  on production-style Macs and Apple's `powermetrics` integration.
+  -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>dev.dormlab.inferenced</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/sbin/inferenced</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>INFERENCED_BIND</key>
+    <string>0.0.0.0:11434</string>
+    <key>INFERENCED_MODEL</key>
+    <string>mlx-community/Qwen2.5-3B-Instruct-4bit</string>
+    <key>INFERENCED_MLX_LM_SERVER</key>
+    <string>/opt/homebrew/bin/mlx_lm.server</string>
+    <key>INFERENCED_BACKEND_PORT</key>
+    <string>18080</string>
+    <key>RUST_LOG</key>
+    <string>inferenced=info,tower_http=warn</string>
+    <!-- HuggingFace cache directory; default is ~root/.cache/huggingface
+         when running as root. Override if you want it elsewhere: -->
+    <key>HF_HOME</key>
+    <string>/var/lib/inferenced/hf-cache</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>StandardOutPath</key>
+  <string>/var/log/inferenced.log</string>
+  <key>StandardErrorPath</key>
+  <string>/var/log/inferenced.log</string>
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>2048</integer>
+  </dict>
+</dict>
+</plist>

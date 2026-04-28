@@ -1,0 +1,45 @@
+[package]
+name = "inferenced"
+version = "0.1.0"
+edition = "2024"
+description = "Inference daemon: macOS-native MLX LLM serving with an OpenAI-compatible HTTP API and Tailscale-aware source filtering."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/dormlab/inferenced"
+homepage = "https://github.com/dormlab/inferenced"
+keywords = ["mlx", "llm", "inference", "openai", "daemon"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "inferenced"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["macros"] }
+bytes = "1"
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = "0.3"
+prometheus = { version = "0.14", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["stream", "rustls-tls", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "macros",
+    "process",
+    "signal",
+    "sync",
+    "time",
+    "io-util",
+] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3
+panic = "abort"
